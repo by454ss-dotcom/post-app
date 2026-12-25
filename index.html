@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="インスタ投稿">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>インスタ投稿</title>
+<style>
+:root {
+  --bg: #f6f5f2; --card: #ffffff; --ink: #1c1d21; --sub: #6b6e76; --line: #e4e2dc;
+  --main: #1f6feb; --main-ink: #ffffff; --ok: #1a7f4b; --soft: #eef0f3; --warn: #b3261e; --link: #1a5fcc; --ooi: #a84a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16171a; --card: #202226; --ink: #f1f1f3; --sub: #a0a4ad; --line: #33363c;
+    --main: #2f6fe0; --main-ink: #ffffff; --ok: #1e8450; --soft: #2a2d33; --warn: #ff8a80; --link: #8ab4ff; --ooi: #ffb066; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px)
+           calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px); }
+.hidden { display: none !important; }
+
+/* 見出しの帯 */
+.bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-bottom: 8px; }
+.bar h1 { font-size: 20px; margin: 0; flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar h1.futa { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 19px; line-height: 1.35; }
+.bar + .dsub { margin: -2px 2px 0; }
+.ghost { background: var(--soft); border: 0; border-radius: 999px; padding: 9px 16px; font-size: 15px; min-height: 44px; white-space: nowrap; }
+.ghost:active { opacity: .6; }
+.note { color: var(--sub); font-size: 13px; }
+
+/* 合言葉 */
+.lock { padding-top: 14vh; text-align: center; }
+.lock img { width: 84px; height: 84px; border-radius: 20px; }
+.lock h1 { font-size: 22px; margin: 16px 0 4px; }
+.lock p { color: var(--sub); margin: 0 0 22px; font-size: 14px; }
+.lock input { width: 100%; font: inherit; font-size: 18px; padding: 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: center; }
+.lock .kakushi { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.lock .hint { margin: 14px 6px 0; font-size: 13px; line-height: 1.6; }
+.big { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px 16px; font-size: 17px; font-weight: 700;
+  background: var(--main); color: var(--main-ink); min-height: 54px; }
+.big:active { opacity: .75; }
+.big:disabled { opacity: .45; }
+.big.sub { background: var(--soft); color: var(--ink); font-weight: 600; }
+.big.done { background: var(--ok); }
+.lock .big { margin-top: 12px; }
+.err { color: var(--warn); font-size: 14px; min-height: 22px; margin-top: 10px; }
+
+/* 電波が弱いとき */
+.obi { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 14px; padding: 8px 8px 8px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.45; }
+.obi span { flex: 1; }
+.obi button { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; font-size: 14px; min-height: 44px; white-space: nowrap; }
+#denpa { text-align: center; padding-top: 22vh; }
+#denpa h1 { font-size: 20px; margin: 0 0 6px; }
+#denpa p { color: var(--sub); font-size: 14px; margin: 0 0 22px; }
+
+/* 一覧 */
+.post { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--card);
+  border: 1px solid var(--line); border-radius: 16px; padding: 10px; margin-bottom: 10px; }
+.post:active { opacity: .7; }
+.post .th { width: 84px; height: 84px; border-radius: 10px; background: var(--soft); object-fit: cover; flex: none; }
+.post .tt { font-weight: 700; font-size: 17px; line-height: 1.35; }
+.post .meta { color: var(--sub); font-size: 13px; margin-top: 2px; }
+.post.isdone .th { opacity: .5; }        /* 済みは写真だけ薄くし、文字は残す */
+.tag { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 9px; background: var(--soft); color: var(--sub); margin-right: 6px; }
+.tag.ok { background: var(--ok); color: #fff; }
+.sep { color: var(--sub); font-size: 13px; margin: 18px 2px 8px; }
+.empty { text-align: center; color: var(--sub); padding: 60px 0; }
+
+/* 詳しい画面 */
+h2 { font-size: 15px; margin: 22px 2px 8px; color: var(--sub); font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+h2 span { font-weight: 400; font-size: 13px; }
+.ooi { color: var(--ooi); font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.cell { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--soft); }
+.cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cell.off img { opacity: .3; }
+.cell .no { position: absolute; left: 6px; bottom: 6px; font-size: 12px; color: #fff; background: rgba(0,0,0,.55); border-radius: 999px; padding: 0 7px; }
+.cell .pick { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border: 0; background: none; padding: 0; }
+.cell .pick i { position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
+  background: rgba(0,0,0,.35); font-style: normal; color: #fff; font-size: 15px; line-height: 22px; text-align: center; }
+.cell:not(.off) .pick i { background: var(--main); }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.tabs button { flex: 1; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 6px; font-size: 15px; min-height: 46px; }
+.tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+textarea { display: block; width: 100%; min-height: 180px; overflow: hidden; font: inherit; font-size: 16px; line-height: 1.6; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: none; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 2px 10px; }
+.kawatta { background: var(--card); border: 2px solid var(--main); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 15px; line-height: 1.5; }
+.kawatta b { display: block; }
+.kawatta div { display: flex; gap: 8px; margin-top: 10px; }
+.kawatta button { flex: 1; border: 1px solid var(--line); background: var(--soft); border-radius: 12px; padding: 10px 6px; font-size: 15px; min-height: 46px; }
+.link { background: none; border: 0; color: var(--link); font-size: 14px; padding: 8px 4px; }
+
+/* 下に固定のボタン（1つのボタンが、写真 → 文 → インスタ → 済み と順に変わる） */
+#detail { padding-bottom: 130px; }
+.soko { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line);
+  padding: 4px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px); }
+.soko > div { max-width: 528px; margin: 0 auto; }
+.ayumi { display: flex; align-items: center; justify-content: center; }
+.ayumi button { background: none; border: 0; min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 14px; color: var(--sub); white-space: nowrap; }
+.ayumi button + button::before { content: "›"; margin-right: 14px; margin-left: -6px; color: var(--sub); font-weight: 400; }
+.ayumi button.on { color: var(--ink); font-weight: 700; }
+
+/* インスタから戻ったとき */
+.kiku { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 25; display: flex; align-items: flex-end; justify-content: center; }
+.kiku > div { background: var(--card); border-radius: 20px 20px 0 0; width: 100%; max-width: 560px; padding: 22px 16px calc(env(safe-area-inset-bottom) + 18px); }
+.kiku h1 { font-size: 20px; margin: 0; text-align: center; }
+.kiku p { color: var(--sub); font-size: 14px; margin: 2px 0 16px; text-align: center; }
+.kiku .big + .big { margin-top: 10px; }
+
+/* 大きく見る */
+.viewer { position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 12px); }
+.viewer img { max-width: 100%; max-height: 82%; object-fit: contain; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+.viewer p { color: #ddd; font-size: 13px; margin: 12px 16px 0; text-align: center; }
+.viewer button { margin-top: 12px; background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px; padding: 10px 28px; font-size: 16px; min-height: 46px; }
+
+/* 1枚ずつ保存（まとめて保存が使えないとき） */
+.onebyone img { width: 100%; border-radius: 12px; display: block; margin-bottom: 10px; -webkit-touch-callout: default; }
+
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); transform: translateX(-50%); background: rgba(20,20,22,.92); color: #fff; border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px; padding: 10px 20px; font-size: 15px; z-index: 30; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); }
+.toast.show { opacity: 1; }
+.toast.ue { bottom: calc(env(safe-area-inset-bottom) + 132px); }
+.toast button { background: none; border: 0; color: #9cc3ff; font-size: 15px; font-weight: 700; padding: 0 6px; margin: -10px -14px -10px 0; min-height: 46px; min-width: 44px; }
+.toast.show button { pointer-events: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="obi hidden" id="obi"><span id="obiText"></span><button id="obiBtn">もう一度</button></div>
+
+  <!-- 合言葉 -->
+  <section id="lock" class="lock hidden">
+    <img src="icon-180.png" alt="">
+    <h1>インスタ投稿</h1>
+    <p>最初の1回だけ、合言葉を入れてください</p>
+    <form id="lockForm" method="post" action="./">
+      <input class="kakushi" type="text" name="username" autocomplete="username" value="インスタ投稿" readonly tabindex="-1" aria-hidden="true">
+      <input id="pass" type="text" name="password" inputmode="text" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="合言葉" aria-label="合言葉">
+      <button class="big" id="openBtn" type="submit">開く</button>
+    </form>
+    <div class="err" id="lockErr"></div>
+    <p class="hint" id="homeHint">先にホーム画面に追加して、そのアイコンから開いて入れてください（共有 → ホーム画面に追加）。Safari とは別々に覚えます。</p>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="list" class="hidden">
+    <div class="bar">
+      <h1>インスタ投稿</h1>
+      <button class="ghost" id="reload">更新</button>
+    </div>
+    <div id="posts"></div>
+    <p class="note" id="made"></p>
+    <p class="note" id="han"></p>
+  </section>
+
+  <!-- 1件 -->
+  <section id="detail" class="hidden">
+    <div class="bar">
+      <button class="ghost" id="back">‹ 戻る</button>
+      <h1 id="dTitle" class="futa"></h1>
+    </div>
+    <p class="note dsub" id="dSub"></p>
+
+    <div id="shashinDan">
+      <h2>写真 <span id="photoNote"></span></h2>
+      <div class="grid" id="grid"></div>
+      <p class="note" id="saveNote">丸を押すと、その写真を外せます。写真を押すと大きく見られます。</p>
+    </div>
+
+    <h2>投稿文 <span id="count"></span></h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="kawatta hidden" id="kawatta">
+      <b>PC で文が直されました</b>下に出ているのは、この iPhone で直した文です。
+      <div><button id="tsukauAta">新しい文を使う</button><button id="tsukauMae">直した文のまま</button></div>
+    </div>
+    <textarea id="text" spellcheck="false"></textarea>
+    <div class="row">
+      <span class="note" id="edited"></span>
+      <button class="link hidden" id="reset">元の文に戻す</button>
+    </div>
+    <div class="soko"><div>
+      <div class="ayumi" id="ayumi"></div>
+      <button class="big" id="tsugi"></button>
+    </div></div>
+  </section>
+
+  <!-- まとめて保存が使えないとき -->
+  <section id="onebyone" class="hidden">
+    <div class="bar">
+      <button class="ghost" id="back2">‹ 戻る</button>
+      <h1>写真を保存</h1>
+    </div>
+    <p class="note">写真を長押しして「写真に保存」を選んでください。</p>
+    <div class="onebyone" id="oneList"></div>
+    <button class="big" id="oneDone">保存できた（次は文）</button>
+  </section>
+
+  <!-- 電波が無く、前に読んだ物も無いとき -->
+  <section id="denpa" class="hidden">
+    <h1>電波が弱いようです</h1>
+    <p>電波のある所で「もう一度」を押してください。<br>合言葉は消えていません。</p>
+    <button class="big" id="denpaBtn">もう一度</button>
+  </section>
+
+  <section id="loading" class="empty">読み込み中…</section>
+</div>
+
+<div class="viewer hidden" id="viewer">
+  <img id="viewerImg" alt="">
+  <p id="viewerNote"></p>
+  <button id="viewerClose">閉じる</button>
+</div>
+<div class="kiku hidden" id="kiku"><div>
+  <h1>投稿できましたか？</h1>
+  <p id="kikuDore"></p>
+  <button class="big done" id="kikuHai">はい、投稿しました</button>
+  <button class="big sub" id="kikuMada">まだ</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const KEY_STORE = "ip_key_v1", DONE_STORE = "ip_done_v1", EDIT_STORE = "ip_edit_v1", META_STORE = "ip_meta_v1", SAIGO_STORE = "ip_saigo_v1";
+const STEP_STORE = "ip_step_v1", MATSU_STORE = "ip_matsu_v1";   // 投稿ごとの今の手順 / インスタを開いたまま戻ってきていない投稿
+const NOKOSHI = "ip_d_v1";   // 鍵のかかったままの一覧と写真を残す所
+const GAMEN = "6868c8b4f014", HAN = "12/23 1";     // この画面の版（dasu.py が出すときに入れる）
+const KAE_STORE = "ip_kae_v1";
+const SCREENS = ["lock", "list", "detail", "onebyone", "denpa", "loading"];
+
+let meta = null;      // 鍵のかかっていない案内（塩・一覧の場所）
+let key = null;       // 開ける鍵
+let index = null;     // 投稿の一覧
+let cur = null;       // 開いている投稿
+let curCap = 0;       // 選んでいる文の番号
+let picked = [];      // 選んでいる写真
+let lastLoad = 0;     // 最後に案内を読めた時刻（ミリ秒）
+let yowai = false;    // 電波が弱くて、前に読んだ物を出している
+const blobs = new Map();  // 場所 -> 写真の中身（Promise）
+const urls = new Map();   // 場所 -> 画面に出すための URL（Promise）
+
+const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const b64e = (u8) => btoa(String.fromCharCode.apply(null, u8));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+function show(name) {
+  for (const s of SCREENS) $("#" + s).classList.toggle("hidden", s !== name);
+  $("#toast").classList.toggle("ue", name === "detail");
+  window.scrollTo(0, 0);
+}
+let toastTimer = 0;
+function toast(msg, modosu) {      // modosu を渡すと「取り消す」を7秒出す
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  if (modosu) {
+    const b = document.createElement("button"); b.textContent = "取り消す";
+    b.addEventListener("click", () => { t.classList.remove("show"); modosu(); });
+    t.appendChild(b);
+  }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), modosu ? 7000 : 1800);
+}
+
+// ---- 読む（電波の失敗と、合言葉の間違いを分ける） ----
+class DenpaError extends Error {}   // 読めなかった
+class KagiError extends Error {}    // 読めたが、この鍵では開かない
+
+async function toru(path, byou) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), byou * 1000);
+  try {
+    const r = await fetch(path, { cache: "no-store", signal: ac.signal });
+    if (!r.ok) throw new DenpaError("読めません " + r.status);
+    if ((r.headers.get("content-type") || "").includes("text/html")) throw new DenpaError("別の画面が返ってきました");   // 店の Wi-Fi の案内など
+    return new Uint8Array(await r.arrayBuffer());
+  } catch (e) {
+    throw e instanceof DenpaError ? e : new DenpaError(String(e));
+  } finally { clearTimeout(t); }
+}
+async function nokoshi() { try { return window.caches ? await caches.open(NOKOSHI) : null; } catch (e) { return null; } }
+
+// ---- 鍵 ----
+async function getMeta() {
+  const u8 = await toru("d/meta.json?t=" + Date.now(), 8);
+  try { return JSON.parse(new TextDecoder().decode(u8)); } catch (e) { throw new DenpaError("案内が読めません"); }
+}
+function cleanPass(p) { return p.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, ""); }
+async function deriveRaw(pass) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(cleanPass(pass)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64d(meta.salt), iterations: meta.iter }, base, 256);
+  return new Uint8Array(bits);
+}
+const importKey = (raw) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+async function akeru(buf) {
+  try { return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.subarray(0, 12) }, key, buf.subarray(12))); }
+  catch (e) { throw new KagiError("開きません"); }
+}
+// 中身が同じなら名前も同じなので、一度読んだ物は iPhone に残した方（鍵のかかったまま）を使う
+async function dec(path, byou) {
+  const c = await nokoshi();
+  const r = c ? await c.match(path).catch(() => null) : null;
+  if (r) { try { return await akeru(new Uint8Array(await r.arrayBuffer())); } catch (e) {} }
+  const buf = await toru(path, byou || 60);
+  const plain = await akeru(buf);
+  if (c) c.put(path, new Response(buf)).catch(() => {});
+  return plain;
+}
+const yomuIndex = async (m) => JSON.parse(new TextDecoder().decode(await dec(m.index, 20)));
+
+// 今の一覧で使わない物を、iPhone の中から片づける
+async function katazuke() {
+  const c = await nokoshi(); if (!c || !index) return;
+  const iru = new Set([meta.index]);
+  for (const p of index.posts) for (const ph of p.photos) { iru.add(ph.f); iru.add(ph.t); }
+  const urls2 = new Set([...iru].map((f) => new URL(f, location.href).href));
+  for (const k of await c.keys()) if (!urls2.has(k.url)) await c.delete(k);
+}
+function okiniYomeda(m) {     // 案内と一覧が両方読めたとき
+  meta = m; save(META_STORE, m);
+  lastLoad = Date.now(); save(SAIGO_STORE, lastLoad);
+  denpaYowai(false); katazuke().catch(() => {});
+}
+// 画面が直されていたら読み直す。1件を開いている間・合言葉を打っている間は待つ（一覧に戻ったときに替わる）
+let atarashiiGamen = null;
+function hanWoMiru(m) {
+  atarashiiGamen = m.gamen && !GAMEN.startsWith("__") && m.gamen !== GAMEN ? m.gamen : null;
+  return gamenWoKaeru();
+}
+function gamenWoKaeru() {
+  if (!atarashiiGamen || cur || $("#pass").value) return false;
+  const mae = load(KAE_STORE, {});
+  if (mae.g === atarashiiGamen && Date.now() - mae.t < 5 * 60 * 1000) return false;   // 置き場に新しい画面がまだ届いていない
+  save(KAE_STORE, { g: atarashiiGamen, t: Date.now() });
+  fetch("./", { cache: "reload" }).catch(() => {}).finally(() => location.reload());
+  return true;
+}
+function toki(ms) { const d = new Date(ms); return (d.getMonth() + 1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function denpaYowai(y) {
+  yowai = y;
+  const itsu = load(SAIGO_STORE, 0); if (y) lastLoad = itsu;
+  $("#obiText").textContent = "電波が弱いようです。前に読んだ一覧です" + (itsu ? "（" + toki(itsu) + "）" : "") + "。";
+  $("#obi").classList.toggle("hidden", !y);
+}
+
+function blobOf(f) {
+  if (!blobs.has(f)) {
+    const p = dec(f).then((u8) => new Blob([u8], { type: "image/jpeg" }));
+    p.catch(() => blobs.delete(f));
+    blobs.set(f, p);
+  }
+  return blobs.get(f);
+}
+function urlOf(f) {
+  if (!urls.has(f)) {
+    const p = blobOf(f).then((b) => URL.createObjectURL(b));
+    p.catch(() => urls.delete(f));
+    urls.set(f, p);
+  }
+  return urls.get(f);
+}
+function setImg(img, f) { urlOf(f).then((u) => { img.src = u; }).catch(() => {}); }
+
+// ---- 始まり ----
+async function start() {
+  show("loading");
+  const mae = load(META_STORE, null);      // 前に読めた案内
+  let ima = null;
+  try { ima = await getMeta(); } catch (e) {}
+  if (!ima && !mae) { show("denpa"); return; }
+  if (ima && hanWoMiru(ima)) return;
+  meta = ima || mae;
+  const st = load(KEY_STORE, null);
+  if (!st || st.salt !== meta.salt) { show("lock"); return; }
+  key = await importKey(b64d(st.k));
+  try {
+    index = await yomuIndex(meta);
+    if (ima) okiniYomeda(ima); else denpaYowai(true);
+  } catch (e) {
+    if (e instanceof KagiError) { key = null; show("lock"); return; }
+    try {                                   // 新しい一覧が読めなければ、前の一覧を出す
+      if (!mae || mae.salt !== meta.salt) throw e;
+      index = await yomuIndex(mae); meta = mae; denpaYowai(true);
+    } catch (e2) { show("denpa"); return; }
+  }
+  renderList(); show("list");
+  kiku();
+}
+
+// 戻ってきたとき・電波が戻ったとき・「もう一度」を押したとき
+let ugoki = false;
+async function yominaosu() {
+  if (ugoki || !$("#loading").classList.contains("hidden")) return false;   // 読んでいる最中
+  ugoki = true;
+  try {
+    if (!(key && index)) {
+      if (!$("#lock").classList.contains("hidden")) { meta = await getMeta(); $("#lockErr").textContent = ""; hanWoMiru(meta); } else await start();
+      return true;
+    }
+    const m = await getMeta();
+    if (hanWoMiru(m)) return true;
+    if (m.salt !== meta.salt) { location.reload(); return true; }        // 合言葉が替わった
+    if (m.index !== meta.index) index = await yomuIndex(m);
+    okiniYomeda(m);
+    if (!$("#list").classList.contains("hidden")) renderList();
+    else if (cur) awaseru();
+    return true;
+  } catch (e) {
+    if (key && index) denpaYowai(true);
+    return false;
+  } finally { ugoki = false; }
+}
+async function oshitaMouichido(b) {
+  b.disabled = true; b.textContent = "読んでいます…";
+  const ok = await yominaosu();
+  b.disabled = false; b.textContent = "もう一度";
+  if (!ok) toast("まだ電波が弱いようです");
+}
+$("#denpaBtn").addEventListener("click", (e) => oshitaMouichido(e.currentTarget));
+$("#obiBtn").addEventListener("click", (e) => oshitaMouichido(e.currentTarget));
+window.addEventListener("online", () => yominaosu());
+
+$("#lockForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const pass = $("#pass").value;
+  if (!cleanPass(pass)) return;
+  const btn = $("#openBtn");
+  $("#pass").type = "password";        // 送るときだけ「パスワードの欄」にして、iPhone に保存を聞いてもらう
+  btn.disabled = true; btn.textContent = "確かめています…"; $("#lockErr").textContent = "";
+  try {
+    const raw = await deriveRaw(pass);
+    key = await importKey(raw);
+    index = await yomuIndex(meta);
+    save(KEY_STORE, { salt: meta.salt, k: b64e(raw) });
+    $("#pass").value = "";
+    okiniYomeda(meta); renderList(); show("list");
+  } catch (e) {
+    key = null; index = null;
+    $("#lockErr").textContent = e instanceof KagiError ? "合言葉が違うようです。もう一度入れてください。"
+      : "電波が弱いようです。合言葉はそのままで、もう一度「開く」を押してください。";
+  }
+  $("#pass").type = "text";
+  btn.disabled = false; btn.textContent = "開く";
+});
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) $("#homeHint").classList.add("hidden");
+
+// ---- 一覧 ----
+function doneMap() { return load(DONE_STORE, {}); }
+function renderList() {
+  const box = $("#posts"); box.textContent = "";
+  const done = doneMap();
+  const posts = index.posts || [];
+  const todo = posts.filter((p) => !done[p.id]);
+  const fin = posts.filter((p) => done[p.id]);
+  if (!posts.length) {
+    const e = document.createElement("div"); e.className = "empty"; e.textContent = "投稿の用意はまだありません";
+    box.appendChild(e);
+  }
+  if (posts.length && !todo.length) {
+    const e = document.createElement("p"); e.className = "note"; e.textContent = "まだ投稿していないものはありません。";
+    box.appendChild(e);
+  }
+  todo.forEach((p) => box.appendChild(postCard(p, false)));
+  if (fin.length) {
+    const s = document.createElement("div"); s.className = "sep"; s.textContent = "投稿済み";
+    box.appendChild(s);
+    fin.forEach((p) => box.appendChild(postCard(p, true)));
+  }
+  $("#made").textContent = index.made ? "用意した日時: " + index.made : "";
+  const kyou = new Date(lastLoad).toDateString() === new Date().toDateString();
+  $("#han").textContent = (HAN.startsWith("__") ? "" : "版 " + HAN + "・") + (lastLoad ? "最後の更新 " + (kyou ? toki(lastLoad).split(" ")[1] : toki(lastLoad)) : "");
+}
+function postCard(p, isDone) {
+  const b = document.createElement("button"); b.className = "post" + (isDone ? " isdone" : "");
+  const img = document.createElement("img"); img.className = "th"; img.alt = "";
+  if (p.photos.length) setImg(img, p.photos[0].t);
+  const d = document.createElement("div");
+  const tt = document.createElement("div"); tt.className = "tt"; tt.textContent = p.title;
+  const m = document.createElement("div"); m.className = "meta";
+  if (isDone) { const tg = document.createElement("span"); tg.className = "tag ok"; tg.textContent = "済み"; m.appendChild(tg); }
+  m.appendChild(document.createTextNode(p.date + "・写真 " + p.photos.length + "枚・文 " + p.captions.length + "案"));
+  d.appendChild(tt); d.appendChild(m);
+  b.appendChild(img); b.appendChild(d);
+  b.addEventListener("click", () => openPost(p));
+  return b;
+}
+$("#reload").addEventListener("click", async () => {
+  const b = $("#reload"); b.disabled = true; b.textContent = "更新中…";
+  toast(await yominaosu() ? "新しくしました" : "電波が弱いようです。前の一覧のままです");
+  b.disabled = false; b.textContent = "更新";
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  kiku();
+  if (key && index && !yowai && Date.now() - lastLoad < 20 * 1000) return;     // 行ったり来たりの間は読み直さない
+  yominaosu();
+});
+
+// ---- 1件 ----
+function openPost(p) {
+  cur = p; curCap = 0;
+  picked = p.photos.map(() => true);
+  $("#dTitle").textContent = p.title;
+  $("#dSub").textContent = p.date + "・" + (p.photos.length ? "写真 " + p.photos.length + "枚" : "写真はありません");
+  $("#shashinDan").classList.toggle("hidden", !p.photos.length);
+  const g = $("#grid"); g.textContent = "";
+  p.photos.forEach((ph, i) => {
+    const c = document.createElement("div"); c.className = "cell";
+    const img = document.createElement("img"); img.alt = "写真 " + (i + 1); setImg(img, ph.t);
+    img.addEventListener("click", () => openViewer(ph, i));
+    const no = document.createElement("span"); no.className = "no"; no.textContent = String(i + 1);
+    const pk = document.createElement("button"); pk.className = "pick"; pk.setAttribute("aria-label", "写真 " + (i + 1) + " を使う・外す");
+    const mark = document.createElement("i"); mark.textContent = "✓"; pk.appendChild(mark);
+    pk.addEventListener("click", () => { picked[i] = !picked[i]; c.classList.toggle("off", !picked[i]); mark.textContent = picked[i] ? "✓" : ""; modoruMade("shashin"); });
+    c.appendChild(img); c.appendChild(no); c.appendChild(pk);
+    g.appendChild(c);
+  });
+  const tabs = $("#tabs"); tabs.textContent = "";
+  p.captions.forEach((cp, i) => {
+    const b = document.createElement("button"); b.textContent = cp.name;
+    b.addEventListener("click", () => { if (curCap === i) return; curCap = i; renderCaption(); modoruMade("bun"); });
+    tabs.appendChild(b);
+  });
+  tabs.classList.toggle("hidden", p.captions.length < 2);
+  show("detail");
+  renderCaption();
+  ima = doneMap()[p.id] ? "sumi" : load(STEP_STORE, {})[p.id];
+  if (!tejun().some(([k]) => k === ima)) ima = tejun()[0][0];
+  prepareFull(p);
+}
+// 開いている間に PC で出し直されたら、中身を入れ替える
+function awaseru() {
+  const p = index.posts.find((x) => x.id === cur.id);
+  if (!p) { cur = null; renderList(); show("list"); toast("この投稿は PC で外されました"); return; }
+  const mae = cur;
+  if (JSON.stringify(p) === JSON.stringify(mae)) { cur = p; return; }
+  const cap = curCap, henshuu = document.activeElement === $("#text");
+  if (JSON.stringify(p.photos) !== JSON.stringify(mae.photos) || p.captions.length !== mae.captions.length) {
+    openPost(p); curCap = Math.min(cap, Math.max(0, p.captions.length - 1)); renderCaption();
+    toast("PC で中身が新しくなりました"); return;
+  }
+  cur = p; $("#dTitle").textContent = p.title;
+  if (henshuu && naoshita()) { afterEdit(); return; }      // 打っている最中の文は動かさない（知らせだけ出す）
+  renderCaption(); modoruMade("bun");
+  if (!naoshita()) toast("PC で文が新しくなりました");
+}
+
+// 直した文は {t: 直した文, m: 直したときの元の文の印} で覚える。m が今の元の文と違えば、PC で直されている
+const editKey = () => cur.id + "#" + curCap;
+const motoBun = () => (cur.captions.length ? cur.captions[curCap].text : "");
+function shirushi(s) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function naoshita() {
+  const e = load(EDIT_STORE, {})[editKey()];
+  if (e === undefined || e === null) return null;
+  return typeof e === "string" ? { t: e, m: "" } : e;       // 文だけを覚えていた最初の版の形
+}
+function oboeru(e, k = editKey()) {
+  const edits = load(EDIT_STORE, {});
+  if (e) edits[k] = e; else delete edits[k];
+  save(EDIT_STORE, edits);
+}
+function kawatta() { const e = naoshita(); return !!e && e.t !== motoBun() && e.m !== shirushi(motoBun()); }
+
+function renderCaption() {
+  [...$("#tabs").children].forEach((b, i) => b.classList.toggle("on", i === curCap));
+  const e = naoshita();
+  $("#text").value = e ? e.t : motoBun();
+  afterEdit();
+}
+function afterEdit() {
+  const v = $("#text").value;
+  const changed = v !== motoBun();
+  $("#kawatta").classList.toggle("hidden", !kawatta());
+  $("#edited").textContent = changed ? "この iPhone で直した文です" : "";
+  $("#reset").classList.toggle("hidden", !changed);
+  const tags = (v.match(/[#＃][^\s#＃]+/g) || []).length;
+  const c = $("#count"), t = document.createElement("span");       // インスタは1投稿5個まで（2025年12月の発表）
+  t.textContent = "ハッシュタグ " + tags + "個" + (tags > 5 ? "（5個まで）" : ""); t.classList.toggle("ooi", tags > 5);
+  c.textContent = [...v].length + "文字・"; c.appendChild(t);
+  nobasu(); renderTsugi();
+}
+// 文の箱を中身の高さに合わせる（箱の中では動かさない）
+function nobasu() {
+  const t = $("#text"), y = window.scrollY;
+  t.style.height = "auto"; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + "px";
+  if (window.scrollY !== y) window.scrollTo(0, y);
+}
+window.addEventListener("resize", () => { if (cur) nobasu(); });
+$("#text").addEventListener("input", () => {
+  const v = $("#text").value, e = naoshita();
+  oboeru(v === motoBun() ? null : { t: v, m: e ? e.m : shirushi(motoBun()) });
+  afterEdit(); modoruMade("bun");
+});
+// 直した文を捨てて元の文にする。少しの間「取り消す」を出す
+function motoNiModosu(msg) {
+  const id = cur.id, cap = curCap, k = editKey(), e = naoshita();
+  oboeru(null); renderCaption(); modoruMade("bun");
+  toast(msg, () => { oboeru(e, k); if (cur && cur.id === id) { curCap = cap; renderCaption(); } });
+}
+$("#reset").addEventListener("click", () => motoNiModosu("元の文に戻しました"));
+$("#tsukauAta").addEventListener("click", () => motoNiModosu("新しい文にしました"));
+$("#tsukauMae").addEventListener("click", () => {
+  const e = naoshita(); if (e) oboeru({ t: e.t, m: shirushi(motoBun()) });
+  afterEdit(); toast("直した文のままにしました");
+});
+async function kopi() {
+  if (kawatta()) { $("#kawatta").scrollIntoView({ block: "center" }); toast("先に、どちらの文を使うか選んでください"); return; }
+  const v = $("#text").value;
+  let ok = false;
+  try { await navigator.clipboard.writeText(v); ok = true; }
+  catch (e) {
+    const t = $("#text"); t.focus(); t.select(); t.setSelectionRange(0, v.length);
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    t.blur();
+  }
+  if (ok) { susumu("insta"); toast("文をコピーしました"); }
+  else toast("コピーできませんでした。文を長押しして選んでください");
+}
+
+// ---- 下のボタン（1つのボタンが順に変わる） ----
+const TEJUN = [["shashin", "写真"], ["bun", "文"], ["insta", "インスタ"], ["sumi", "済み"]];
+let ima = "shashin";      // 今の手順
+const tejun = () => TEJUN.filter(([k]) => (k !== "shashin" || cur.photos.length) && (k !== "bun" || $("#text").value.trim()));
+function susumu(k) {
+  ima = tejun().some(([x]) => x === k) ? k : tejun().find(([x]) => TEJUN.findIndex((t) => t[0] === x) > TEJUN.findIndex((t) => t[0] === k))[0];
+  const st = load(STEP_STORE, {}); st[cur.id] = ima; save(STEP_STORE, st); renderTsugi();
+}
+// 済んだ手順の中身（写真・文）を変えたら、そこまで戻す
+function modoruMade(k) {
+  const nan = (x) => TEJUN.findIndex((t) => t[0] === x);
+  if (!doneMap()[cur.id] && nan(ima) > nan(k)) susumu(k); else renderTsugi();
+}
+function renderTsugi() {
+  const b = $("#tsugi"), n = picked.filter(Boolean).length, all = cur.photos.length, done = !!doneMap()[cur.id];
+  $("#photoNote").textContent = n === all ? all + "枚" : all + "枚のうち " + n + "枚を使う";
+  if (!tejun().some(([k]) => k === ima)) ima = tejun()[0][0];
+  const a = $("#ayumi"); a.textContent = "";
+  for (const [k, na] of tejun()) {
+    const x = document.createElement("button"); x.textContent = na; x.classList.toggle("on", k === ima);
+    x.addEventListener("click", () => susumu(k)); a.appendChild(x);
+  }
+  b.disabled = false; b.className = "big";
+  if (ima === "shashin") {
+    const yometa = cur.photos.filter((ph) => yonda.has(ph.f)).length;
+    if (yomenai) b.textContent = "写真を読み直す";
+    else if (yometa < all) { b.disabled = true; b.textContent = "写真を用意中… " + yometa + "／" + all; }
+    else { b.disabled = n === 0; b.textContent = n ? "写真を保存（" + n + "枚）" : "写真を選んでください"; }
+  } else if (ima === "bun") b.textContent = "文をコピー";
+  else if (ima === "insta") b.textContent = "インスタを開く";
+  else { b.textContent = done ? "まだの方へ戻す" : "投稿済みにする"; b.classList.add(done ? "sub" : "done"); }
+}
+$("#tsugi").addEventListener("click", () => ({ shashin: hozon, bun: kopi, insta: instaHe, sumi: sumi })[ima]());
+
+// 写真の用意（押したらすぐ保存の画面を出せるように、先に全部読んでおく）
+const yonda = new Set();  // 読み終えた写真の場所
+let yomenai = false;
+function prepareFull(p) {
+  yomenai = false; renderTsugi();
+  p.photos.forEach((ph) => {
+    blobOf(ph.f).then(() => { yonda.add(ph.f); if (cur && cur.id === p.id) renderTsugi(); })
+      .catch(() => { if (cur && cur.id === p.id) { yomenai = true; renderTsugi(); } });
+  });
+}
+let hozonChuu = false;
+async function hozon() {
+  if (yomenai) { prepareFull(cur); return; }
+  if (hozonChuu) return;
+  hozonChuu = true;
+  try {
+    const chosen = cur.photos.filter((_, i) => picked[i]);
+    const files = await Promise.all(chosen.map(async (ph) => new File([await blobOf(ph.f)], ph.name, { type: "image/jpeg" })));
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try { await navigator.share({ files }); susumu("bun"); }
+      catch (e) { if (e && e.name !== "AbortError") openOneByOne(chosen); }
+    } else openOneByOne(chosen);
+  } finally { hozonChuu = false; }
+}
+
+// インスタを開く。戻ってきたら「投稿できましたか」と聞く
+function instaHe() {
+  save(MATSU_STORE, { id: cur.id, t: Date.now() });
+  susumu("sumi");
+  toast("開かないときは、ホーム画面のインスタから");
+  const a = document.createElement("a"); a.href = "instagram://app"; document.body.appendChild(a); a.click(); a.remove();
+}
+function kiku() {
+  const m = load(MATSU_STORE, null);
+  if (!m || !index) return;
+  const p = index.posts.find((x) => x.id === m.id);
+  if (!p || doneMap()[m.id] || Date.now() - m.t > 12 * 3600 * 1000) { save(MATSU_STORE, null); return; }
+  if (!cur || cur.id !== p.id) openPost(p);
+  $("#toast").classList.remove("show");
+  $("#kikuDore").textContent = p.title;
+  $("#kiku").classList.remove("hidden");
+}
+$("#kikuHai").addEventListener("click", () => { $("#kiku").classList.add("hidden"); sumi(); });
+$("#kikuMada").addEventListener("click", () => { $("#kiku").classList.add("hidden"); save(MATSU_STORE, null); susumu("insta"); });
+function openOneByOne(chosen) {
+  const box = $("#oneList"); box.textContent = "";
+  chosen.forEach((ph) => { const img = document.createElement("img"); img.alt = ph.name; setImg(img, ph.f); box.appendChild(img); });
+  show("onebyone");
+}
+$("#back2").addEventListener("click", () => show("detail"));
+$("#oneDone").addEventListener("click", () => { show("detail"); susumu("bun"); });
+
+function sumiWo(id, y) {
+  const m = doneMap(); if (y) m[id] = 1; else delete m[id]; save(DONE_STORE, m);
+  const st = load(STEP_STORE, {}); delete st[id]; save(STEP_STORE, st); save(MATSU_STORE, null);
+}
+// 投稿済みにして、次のまだの投稿へ進む（無ければ一覧へ）。押し間違いは取り消せる
+function sumi() {
+  const id = cur.id;
+  if (doneMap()[id]) { sumiWo(id, false); susumu("shashin"); toast("まだの方へ戻しました"); return; }
+  sumiWo(id, true);
+  const done = doneMap(), i = index.posts.findIndex((p) => p.id === id);
+  const tsugi = [...index.posts.slice(i + 1), ...index.posts.slice(0, Math.max(0, i))].find((p) => !done[p.id]);
+  const modosu = () => { sumiWo(id, false); const p = index.posts.find((x) => x.id === id); if (p) { openPost(p); susumu("sumi"); } };
+  if (tsugi) { openPost(tsugi); toast("済みにしました。次の投稿です", modosu); }
+  else { cur = null; renderList(); show("list"); toast("投稿済みにしました", modosu); }
+}
+$("#back").addEventListener("click", () => { cur = null; renderList(); show("list"); gamenWoKaeru(); });
+
+// 大きく見る
+function openViewer(ph, i) {
+  $("#viewerImg").removeAttribute("src");
+  setImg($("#viewerImg"), ph.t);
+  urlOf(ph.f).then((u) => { $("#viewerImg").src = u; }).catch(() => {});
+  $("#viewerNote").textContent = (i + 1) + "枚目・長押しでこの1枚だけ保存できます";
+  $("#viewer").classList.remove("hidden");
+}
+$("#viewerClose").addEventListener("click", () => $("#viewer").classList.add("hidden"));
+$("#viewer").addEventListener("click", (e) => { if (e.target.id === "viewer") $("#viewer").classList.add("hidden"); });
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+start();
+</script>
+</body>
+</html>
